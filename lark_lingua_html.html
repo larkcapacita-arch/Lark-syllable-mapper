@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LARK LINGUA – Syllable Mapper</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Segoe UI',Arial,sans-serif;
+    background:linear-gradient(135deg,#eef2ff 0%,#fff 50%,#f5f3ff 100%);
+    min-height:100vh;padding:2rem 1rem 4rem;color:#1f2937;
+  }
+  .container{max-width:900px;margin:0 auto}
+
+  /* HEADER */
+  header{text-align:center;margin-bottom:2.5rem}
+  .logo-row{display:flex;align-items:center;justify-content:center;gap:1.2rem;margin-bottom:.5rem}
+  .brand h1{font-size:2.8rem;font-weight:900;letter-spacing:3px;color:#1e1b4b;line-height:1}
+  .brand p{font-size:1.2rem;font-weight:700;color:#4f46e5;letter-spacing:2px;margin-top:3px}
+  .tagline{color:#6b7280;font-size:.9rem;margin-top:.5rem}
+
+  /* CARD */
+  .card{background:#fff;border-radius:1.2rem;box-shadow:0 4px 20px rgba(79,70,229,.09);padding:1.75rem;margin-bottom:1.25rem}
+
+  /* INPUT */
+  .input-row{display:flex;gap:.75rem}
+  .input-row input{
+    flex:1;padding:.9rem 1.2rem;border:2px solid #d1d5db;
+    border-radius:.75rem;font-size:1.1rem;outline:none;transition:border-color .2s
+  }
+  .input-row input:focus{border-color:#4f46e5}
+  .input-row input::placeholder{color:#9ca3af}
+  .btn-analyze{
+    padding:.9rem 1.8rem;background:#4f46e5;color:#fff;border:none;
+    border-radius:.75rem;font-size:1rem;font-weight:700;cursor:pointer;
+    display:flex;align-items:center;gap:.5rem;transition:background .2s,transform .1s;white-space:nowrap
+  }
+  .btn-analyze:hover{background:#4338ca;transform:translateY(-1px)}
+
+  /* RESULTS */
+  .filter-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;margin-bottom:1.25rem}
+  .filter-row h3{font-size:1.2rem;font-weight:800}
+  .filter-row select{
+    padding:.5rem 1rem;border:2px solid #d1d5db;border-radius:.6rem;
+    font-size:.9rem;font-weight:600;outline:none;cursor:pointer;transition:border-color .2s
+  }
+  .filter-row select:focus{border-color:#4f46e5}
+  #display{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin-bottom:1.25rem;min-height:40px}
+  .syl-block{text-align:center}
+  .syl-chip{padding:.75rem 1.5rem;border-radius:.8rem;border:2px solid;font-size:1.9rem;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+  .syl-label{font-size:.75rem;font-weight:700;color:#374151;margin-top:.4rem}
+  .count-bar{text-align:center;background:#eef2ff;border-radius:.6rem;padding:.65rem 1rem;font-size:1rem;color:#374151}
+  .count-bar b{font-size:1.4rem;font-weight:900;color:#4f46e5}
+  .no-result{text-align:center;color:#9ca3af;padding:1.5rem;background:#f9fafb;border-radius:.75rem}
+
+  /* TOGGLE BUTTONS */
+  .toggles{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem}
+  .btn-tog{
+    padding:.9rem 1rem;border-radius:.9rem;border:2px solid;font-size:.95rem;
+    font-weight:700;cursor:pointer;background:#fff;display:flex;align-items:center;
+    justify-content:center;gap:.5rem;transition:background .2s
+  }
+  .tog-guide{border-color:#6366f1;color:#4f46e5}
+  .tog-guide:hover{background:#eef2ff}
+  .tog-rules{border-color:#7c3aed;color:#7c3aed}
+  .tog-rules:hover{background:#f5f3ff}
+
+  /* GRIDS */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .sec-title{font-size:1.4rem;font-weight:800;text-align:center;margin-bottom:1.25rem}
+  .type-card,.rule-card{padding:1.1rem 1.2rem;border-radius:.9rem;border:2px solid}
+  .type-card h4,.rule-card h4{font-size:1rem;font-weight:800;margin-bottom:.35rem}
+  .type-card p,.rule-card p{font-size:.82rem;line-height:1.55;margin-bottom:.35rem}
+  .eg{font-size:.8rem;font-weight:700;background:rgba(255,255,255,.65);border-radius:.4rem;padding:.3rem .6rem;display:inline-block}
+
+  /* Chip colours */
+  .cc{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+  .oc{background:#eff6ff;border-color:#93c5fd;color:#1e3a5f}
+  .vc{background:#f5f3ff;border-color:#c4b5fd;color:#3b0764}
+  .wc{background:#f0fdf4;border-color:#86efac;color:#14532d}
+  .rc{background:#fff7ed;border-color:#fb923c;color:#7c2d12}
+  .lc{background:#fefce8;border-color:#fde047;color:#713f12}
+
+  .rule-card{background:#f5f3ff;border-color:#c4b5fd;color:#3b0764}
+
+  .hidden{display:none!important}
+
+  footer{text-align:center;color:#9ca3af;font-size:.8rem;margin-top:2rem;line-height:1.9}
+
+  @media(max-width:600px){
+    .grid2,.toggles{grid-template-columns:1fr}
+    .brand h1{font-size:2rem}
+    .syl-chip{font-size:1.4rem}
+    .input-row{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="logo-row">
+    <!-- Brain-in-Book SVG Logo -->
+    <svg width="70" height="70" viewBox="0 0 70 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Book left page -->
+      <path d="M8 12 C8 12 8 56 8 58 C8 63 13 65 18 65 L35 65 L35 18 C35 18 28 12 18 12 Z" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round"/>
+      <!-- Book right page -->
+      <path d="M62 12 C62 12 62 56 62 58 C62 63 57 65 52 65 L35 65 L35 18 C35 18 42 12 52 12 Z" fill="#ede9fe" stroke="#7c3aed" stroke-width="2.5" stroke-linejoin="round"/>
+      <!-- Spine -->
+      <line x1="35" y1="18" x2="35" y2="65" stroke="#4f46e5" stroke-width="2.2"/>
+      <!-- Brain left lobe -->
+      <ellipse cx="27" cy="37" rx="8.5" ry="10" fill="#c7d2fe" stroke="#4338ca" stroke-width="1.8"/>
+      <!-- Brain right lobe -->
+      <ellipse cx="43" cy="37" rx="8.5" ry="10" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.8"/>
+      <!-- Centre join cover -->
+      <rect x="31.5" y="29" width="7" height="16" fill="#a5b4fc" rx="2"/>
+      <!-- Folds left -->
+      <path d="M20 32 Q23 29 25 33" stroke="#3730a3" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M19 40 Q23 43 25 39" stroke="#3730a3" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <!-- Folds right -->
+      <path d="M50 32 Q47 29 45 33" stroke="#6d28d9" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M51 40 Q47 43 45 39" stroke="#6d28d9" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <!-- Brain stem -->
+      <path d="M31.5 44 Q35 49 38.5 44" stroke="#5b21b6" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>
+
+    <div class="brand">
+      <h1>LARK LINGUA</h1>
+      <p>SYLLABLE MAPPER</p>
+    </div>
+  </div>
+  <p class="tagline">Break words into syllables · Identify syllable types · Learn phonics rules</p>
+</header>
+
+<!-- ══ INPUT ══ -->
+<div class="card">
+  <div class="input-row">
+    <input id="wordInput" type="text" placeholder="Type a word… e.g. butterfly, table, adventure" autocomplete="off"/>
+    <button class="btn-analyze" onclick="analyze()">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      Analyze
+    </button>
+  </div>
+</div>
+
+<!-- ══ RESULTS ══ -->
+<div class="card hidden" id="resultCard">
+  <div class="filter-row">
+    <h3>Syllable Breakdown</h3>
+    <select id="filterSel" onchange="applyFilter()">
+      <option value="all">All Types</option>
+      <option value="closed">Closed</option>
+      <option value="open">Open</option>
+      <option value="vce">VCe (Silent E)</option>
+      <option value="vowelteam">Vowel Team</option>
+      <option value="rcontrol">R-Controlled</option>
+      <option value="consle">Consonant-LE</option>
+    </select>
+  </div>
+  <div id="display"></div>
+  <div id="noMatch" class="no-result hidden">No syllables of this type found in this word.</div>
+  <div class="count-bar" id="countBar"></div>
+</div>
+
+<!-- ══ TOGGLE BUTTONS ══ -->
+<div class="toggles">
+  <button class="btn-tog tog-guide" onclick="toggleSec('guideCard',this,'📘','Syllable Types Guide')">📘 Show Syllable Types Guide</button>
+  <button class="btn-tog tog-rules" onclick="toggleSec('rulesCard',this,'💡','Syllable Division Rules')">💡 Show Syllable Division Rules</button>
+</div>
+
+<!-- ══ GUIDE ══ -->
+<div class="card hidden" id="guideCard">
+  <div class="sec-title">6 Syllable Types</div>
+  <div class="grid2">
+    <div class="type-card cc">
+      <h4>1. Closed Syllable</h4>
+      <p>Ends with a consonant. Vowel makes a <b>short</b> sound.</p>
+      <p><i>CVC pattern traps the vowel short.</i></p>
+      <span class="eg">cat · nap · sit · hen · dog</span>
+    </div>
+    <div class="type-card oc">
+      <h4>2. Open Syllable</h4>
+      <p>Ends with a vowel. Vowel makes a <b>long</b> sound.</p>
+      <p><i>CV pattern lets the vowel say its name.</i></p>
+      <span class="eg">me · go · hi · she · be</span>
+    </div>
+    <div class="type-card vc">
+      <h4>3. VCe — Silent E</h4>
+      <p>Vowel–Consonant–E. First vowel is <b>long</b>, e is silent.</p>
+      <p><i>Silent e makes the vowel say its name.</i></p>
+      <span class="eg">make · hope · bite · cute</span>
+    </div>
+    <div class="type-card wc">
+      <h4>4. Vowel Team</h4>
+      <p>Two vowels together make <b>one sound</b>.</p>
+      <p><i>When two vowels go walking, the first does the talking.</i></p>
+      <span class="eg">rain · boat · tree · play</span>
+    </div>
+    <div class="type-card rc">
+      <h4>5. R-Controlled</h4>
+      <p>Vowel + R creates a <b>unique sound</b>.</p>
+      <p><i>R controls and changes the vowel sound.</i></p>
+      <span class="eg">car · her · bird · corn · burn</span>
+    </div>
+    <div class="type-card lc">
+      <h4>6. Consonant-LE</h4>
+      <p>Final syllable: consonant + <b>le</b>.</p>
+      <p><i>Consonant + le at word's end form their own syllable.</i></p>
+      <span class="eg">table · circle · uncle · apple</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RULES ══ -->
+<div class="card hidden" id="rulesCard">
+  <div class="sec-title">Syllable Division Rules</div>
+  <div class="grid2">
+    <div class="rule-card"><h4>VC/CV Rule</h4><p>Split between two consonants sitting between vowels.</p><span class="eg">nap·kin · pen·cil · kit·ten</span></div>
+    <div class="rule-card"><h4>V/CV Rule (Long First Vowel)</h4><p>First vowel is long → split before the consonant.</p><span class="eg">o·pen · ba·by · mu·sic</span></div>
+    <div class="rule-card"><h4>VC/V Rule (Short First Vowel)</h4><p>First vowel is short → split after the consonant.</p><span class="eg">cab·in · liz·ard · hab·it</span></div>
+    <div class="rule-card"><h4>Blends Stay Together</h4><p>Never split bl, cr, st, tr, gr, pl, etc.</p><span class="eg">se·cret · a·cross · hun·dred</span></div>
+    <div class="rule-card"><h4>Digraphs Stay Together</h4><p>Never split ch, sh, th, ph, wh.</p><span class="eg">fa·ther · dish·es · graph·ic</span></div>
+    <div class="rule-card"><h4>Vowel Teams Stay Together</h4><p>Keep ai, ea, oa, ee, ou, etc. in same syllable.</p><span class="eg">rain·bow · tea·cher · boat·ing</span></div>
+    <div class="rule-card"><h4>Consonant-LE at the End</h4><p>Final -le grabs the consonant before it.</p><span class="eg">ta·ble · cir·cle · ap·ple</span></div>
+    <div class="rule-card"><h4>Prefixes &amp; Suffixes</h4><p>Common affixes form their own syllable.</p><span class="eg">re·view · un·hap·py · teach·er</span></div>
+  </div>
+</div>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <strong>LARK LINGUA · Syllable Mapper</strong><br/>
+  A free phonics tool for teachers, students &amp; parents<br/>
+  Based on Orton-Gillingham &amp; structured literacy principles
+</footer>
+
+</div><!-- /container -->
+
+<script>
+  // ── Type metadata ──
+  const TYPES = {
+    closed:    { label:'Closed',        cls:'cc' },
+    open:      { label:'Open',          cls:'oc' },
+    vce:       { label:'VCe (Silent E)',cls:'vc' },
+    vowelteam: { label:'Vowel Team',    cls:'wc' },
+    rcontrol:  { label:'R-Controlled',  cls:'rc' },
+    consle:    { label:'Consonant-LE',  cls:'lc' }
+  };
+
+  let results = [];
+
+  // ── Phonics helpers ──
+  const isV = c => 'aeiou'.includes(c);
+  const isC = c => /[a-z]/.test(c) && !isV(c);
+
+  function typeOf(syl) {
+    const s = syl.toLowerCase();
+    if (s.length >= 3 && s.slice(-2) === 'le' && isC(s[s.length-3])) return 'consle';
+    if (s.length >= 3 && s[s.length-1] === 'e' && isC(s[s.length-2]) && isV(s[s.length-3])) return 'vce';
+    if (/[aeiou]r/.test(s)) return 'rcontrol';
+    if (/ai|ay|ea|ee|ey|ie|oa|oe|oi|oo|ou|ow|ue|ui|au|aw|ew|igh|oy/.test(s)) return 'vowelteam';
+    if (isV(s[s.length-1])) return 'open';
+    return 'closed';
+  }
+
+  function splitWord(word) {
+    const s = word.toLowerCase().replace(/[^a-z]/g,'');
+    if (!s) return [];
+    const syls = []; let cur = '';
+    for (let i = 0; i < s.length; i++) {
+      cur += s[i];
+      // consonant-le
+      if (i >= 2 && s.slice(i-2,i+1) === 'le' && isC(s[i-2]) && syls.length) {
+        syls[syls.length-1] += cur; cur = ''; continue;
+      }
+      // V|CV
+      if (i < s.length-2 && isV(s[i]) && isC(s[i+1]) && isV(s[i+2])) {
+        syls.push(cur); cur = '';
+      }
+      // VC|CV
+      else if (i < s.length-2 && isV(s[i]) && isC(s[i+1]) && isC(s[i+2])) {
+        cur += s[i+1]; syls.push(cur); cur = ''; i++;
+      }
+    }
+    if (cur) syls.push(cur);
+    if (!syls.length) syls.push(s);
+    return syls;
+  }
+
+  // ── Analyze ──
+  function analyze() {
+    const word = document.getElementById('wordInput').value.trim();
+    if (!word) return;
+    results = splitWord(word).map(s => ({ text: s, type: typeOf(s) }));
+    document.getElementById('filterSel').value = 'all';
+    document.getElementById('resultCard').classList.remove('hidden');
+    render('all');
+  }
+
+  function applyFilter() { render(document.getElementById('filterSel').value); }
+
+  function render(filter) {
+    const display  = document.getElementById('display');
+    const noMatch  = document.getElementById('noMatch');
+    const countBar = document.getElementById('countBar');
+    const filtered = results.filter(s => filter === 'all' || s.type === filter);
+
+    display.innerHTML = '';
+    if (!filtered.length) {
+      noMatch.classList.remove('hidden');
+    } else {
+      noMatch.classList.add('hidden');
+      filtered.forEach(s => {
+        const wrap = document.createElement('div');
+        wrap.className = 'syl-block';
+        wrap.innerHTML =
+          `<div class="syl-chip ${TYPES[s.type].cls}">${s.text}</div>
+           <div class="syl-label">${TYPES[s.type].label}</div>`;
+        display.appendChild(wrap);
+      });
+    }
+
+    const name  = filter === 'all' ? 'Total Syllables' : TYPES[filter].label + ' Syllables';
+    const extra = filter !== 'all' ? ` <span style="color:#9ca3af;font-size:.85rem">(of ${results.length} total)</span>` : '';
+    countBar.innerHTML = `${name}: <b>${filtered.length}</b>${extra}`;
+  }
+
+  // ── Toggle sections ──
+  function toggleSec(id, btn, icon, label) {
+    const el = document.getElementById(id);
+    const hiding = !el.classList.contains('hidden');
+    el.classList.toggle('hidden');
+    btn.textContent = `${icon} ${hiding ? 'Show' : 'Hide'} ${label}`;
+  }
+
+  // ── Enter key ──
+  document.getElementById('wordInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') analyze();
+  });
+</script>
+</body>
+</html>
